@@ -245,7 +245,7 @@
   }
 
   function buildWhatsappLink(flavorName, price, sede) {
-    const text = `Hola! Quiero pedir una porción de pie de ${flavorName} ($${formatCOP(price)}) 🥧\nMe encuentro en: ${sede}`;
+    const text = `Hola! Quiero pedir una porción de pie de ${flavorName} ($${formatCOP(price)}) \nMe encuentro en: ${sede}`;
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
   }
 
