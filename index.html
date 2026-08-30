@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pies caseros</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;0,900;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --kraft: #EDE3D0;
+    --kraft-dark: #E2D5BB;
+    --ink: #3A2C24;
+    --ink-soft: #6B5B4E;
+    --card: #FBF6EC;
+    --line: rgba(58,44,36,0.14);
+
+    --uva: #6E4E8E;
+    --mora: #7A2E4A;
+    --lulo: #8FA030;
+    --manzana: #B23A2E;
+    --fresa: #D9587A;
+    --maracumango: #DD7F2C;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin:0;
+    background:
+      radial-gradient(ellipse at top left, rgba(255,255,255,0.4), transparent 60%),
+      var(--kraft);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 32px 20px 60px;
+  }
+
+  .wrap { max-width: 980px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 30px; }
+
+  header .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  header h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 46px;
+    letter-spacing: -0.01em;
+    margin: 6px 0 8px;
+  }
+
+  header p.sub {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink-soft);
+    margin: 0 0 4px;
+  }
+
+  .updated { font-size: 12px; color: var(--ink-soft); }
+
+  .sede-picker {
+    max-width: 420px;
+    margin: 0 auto 8px;
+    padding: 14px 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    text-align: center;
+  }
+
+  .sede-picker .label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+  }
+
+  .sede-options { display: flex; gap: 8px; }
+
+  .sede-btn {
+    flex: 1;
+    padding: 10px 8px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--kraft-dark);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .sede-btn.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--kraft);
+  }
+
+  .sede-hint { font-size: 12px; color: #a35a18; margin-top: 8px; min-height: 16px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+    margin-top: 28px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 20px 20px;
+    position: relative;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.6) inset, 0 8px 20px -14px rgba(58,44,36,0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+  }
+
+  .card.is-out { opacity: 0.6; }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 22px; right: 22px;
+    height: 6px;
+    border-radius: 0 0 6px 6px;
+    background: var(--flavor-color);
+    opacity: 0.85;
+  }
+
+  .flavor-name { font-family: 'Fraunces', serif; font-weight: 600; font-size: 22px; }
+  .flavor-price { font-size: 13px; color: var(--ink-soft); margin-top: -8px; }
+
+  .ring-wrap { position: relative; width: 118px; height: 118px; display:flex; align-items:center; justify-content:center; }
+  .ring-wrap svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--kraft-dark); stroke-width: 12; }
+  .ring-fg { fill: none; stroke: var(--flavor-color); stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 0.4s ease; }
+
+  .ring-center { position: absolute; display:flex; flex-direction: column; align-items:center; justify-content:center; }
+  .ring-center .num { font-family: 'Fraunces', serif; font-weight: 700; font-size: 28px; line-height: 1; }
+  .ring-center .of { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+
+  .status-tag {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+    padding: 4px 12px; border-radius: 999px; text-transform: uppercase;
+  }
+  .status-ok { background: rgba(143,160,48,0.16); color: #5c6a1f; }
+  .status-low { background: rgba(221,127,44,0.16); color: #a35a18; }
+  .status-out { background: rgba(178,58,46,0.14); color: #8c2c22; }
+
+  .editor { display:flex; align-items:center; gap: 8px; margin-top: 4px; }
+  .editor button {
+    width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--kraft-dark); color: var(--ink); font-size: 18px; font-weight: 700;
+    cursor: pointer; display:flex; align-items:center; justify-content:center;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .editor button:hover { background: var(--flavor-color); color: #fff; }
+  .editor button:active { transform: scale(0.92); }
+  .editor input {
+    width: 56px; text-align: center; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 16px;
+    padding: 6px 4px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink);
+  }
+  .editor input:focus { outline: 2px solid var(--flavor-color); outline-offset: 1px; }
+
+  .order-btn {
+    margin-top: 6px; width: 100%; padding: 12px 14px; border-radius: 12px; border: none;
+    background: var(--flavor-color); color: #fff; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 14px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform 0.1s ease, filter 0.15s ease;
+  }
+  .order-btn:hover { filter: brightness(1.08); }
+  .order-btn:active { transform: scale(0.97); }
+  .order-btn:disabled { background: var(--kraft-dark); color: var(--ink-soft); cursor: not-allowed; }
+  .order-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  .reset-row { text-align: center; margin-top: 30px; }
+  .reset-row button {
+    font-family: 'Inter', sans-serif; font-size: 13px; color: var(--ink-soft); background: none;
+    border: 1px solid var(--line); padding: 9px 18px; border-radius: 999px; cursor: pointer;
+  }
+  .reset-row button:hover { color: var(--ink); border-color: var(--ink-soft); }
+
+  footer { text-align: center; margin-top: 40px; font-size: 12px; color: var(--ink-soft); }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Pastelería casera</div>
+    <h1>Pies caseros</h1>
+    <p class="sub">Los pies más antifachas de la u</p>
+    <div class="updated" id="updated-label"></div>
+  </header>
+
+  <div id="sede-picker-slot"></div>
+
+  <div class="grid" id="grid"></div>
+
+  <div id="footer-slot"></div>
+</div>
+
+<script>
+  const FLAVORS = [
+    { id: 'uva', name: 'Uva', color: 'var(--uva)' },
+    { id: 'mora', name: 'Mora', color: 'var(--mora)' },
+    { id: 'lulo', name: 'Lulo', color: 'var(--lulo)' },
+    { id: 'manzana', name: 'Manzana', color: 'var(--manzana)' },
+    { id: 'fresa', name: 'Fresa', color: 'var(--fresa)' },
+    { id: 'maracumango', name: 'Maracumango', color: 'var(--maracumango)' },
+  ];
+
+  const WHATSAPP_NUMBER = '573219798184';
+
+  // Link de tu Google Sheet publicada como CSV (Archivo > Compartir > Publicar en la web > Vincular > CSV)
+  const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQi5HNMwE5_wSEee5G-1LpuSsaFrF7SDdKn2MbQ6f3JdvwKykQQqlrWSoLPrpfk2JHTaI0irL1TUWWS/pub?gid=0&single=true&output=csv';
+
+  const grid = document.getElementById('grid');
+  let selectedSede = null;
+  let inventory = {}; // { uva: { precio: 5000, porciones: 12 }, ... }
+
+  function formatCOP(n) { return n.toLocaleString('es-CO'); }
+
+  function statusFor(qty) {
+    if (qty <= 0) return { label: 'Agotado', cls: 'status-out' };
+    if (qty <= 3) return { label: 'Últimas porciones', cls: 'status-low' };
+    return { label: 'Disponible', cls: 'status-ok' };
+  }
+
+  function buildWhatsappLink(flavorName, price, sede) {
+    const text = `Hola! Quiero pedir una porción de pie de ${flavorName} ($${formatCOP(price)}) 🥧\nMe encuentro en: ${sede}`;
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+  }
+
+  function normalize(str) {
+    return (str || '').toString().trim().toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // quita tildes
+  }
+
+  // Parser simple de CSV (soporta comillas básicas)
+  function parseCSV(text) {
+    const rows = [];
+    text.split(/\r?\n/).forEach(line => {
+      if (!line.trim()) return;
+      rows.push(line.split(',').map(cell => cell.replace(/^"|"$/g, '').trim()));
+    });
+    return rows;
+  }
+
+  async function loadInventory() {
+    const result = {};
+    FLAVORS.forEach(f => { result[f.id] = { precio: 0, porciones: 0 }; });
+
+    try {
+      const res = await fetch(SHEET_CSV_URL + '&_=' + Date.now());
+      if (!res.ok) throw new Error('No se pudo leer la hoja');
+      const csvText = await res.text();
+      const rows = parseCSV(csvText);
+      const headers = rows[0].map(normalize);
+      const idxSabor = headers.indexOf('sabor');
+      const idxPrecio = headers.indexOf('precio');
+      const idxPorciones = headers.indexOf('porciones');
+
+      for (let i = 1; i < rows.length; i++) {
+        const row = rows[i];
+        const saborCell = normalize(row[idxSabor]);
+        const flavor = FLAVORS.find(f => normalize(f.name) === saborCell);
+        if (!flavor) continue;
+        result[flavor.id] = {
+          precio: parseInt(row[idxPrecio], 10) || 0,
+          porciones: parseInt(row[idxPorciones], 10) || 0,
+        };
+      }
+      inventory = result;
+      return true;
+    } catch (e) {
+      inventory = result;
+      return false;
+    }
+  }
+
+  function renderGrid() {
+    grid.innerHTML = '';
+    FLAVORS.forEach(f => {
+      const data = inventory[f.id] || { precio: 0, porciones: 0 };
+      const qty = data.porciones;
+      const st = statusFor(qty);
+      const out = qty <= 0;
+
+      const card = document.createElement('div');
+      card.style.setProperty('--flavor-color', f.color);
+      card.className = 'card' + (out ? ' is-out' : '');
+      card.innerHTML = `
+        <div class="flavor-name">${f.name}</div>
+        <div class="flavor-price">$${formatCOP(data.precio)} por porción</div>
+        <span class="status-tag ${st.cls}">${st.label}</span>
+        <button class="order-btn" ${out ? 'disabled' : ''} data-name="${f.name}" data-price="${data.precio}">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 6.3A8.4 8.4 0 0 0 3.6 15.9L2.4 21.6l5.8-1.5a8.4 8.4 0 0 0 4 1A8.4 8.4 0 0 0 17.6 6.3ZM12.2 19.4a7 7 0 0 1-3.6-1l-.3-.2-3.4.9.9-3.3-.2-.3a7 7 0 1 1 6.6 3.9Zm3.8-5.3c-.2-.1-1.2-.6-1.4-.7-.2-.1-.3-.1-.5.1s-.6.7-.7.8c-.1.1-.3.2-.5.1a5.6 5.6 0 0 1-1.7-1 6.5 6.5 0 0 1-1.2-1.5c-.1-.2 0-.3.1-.4l.3-.4.2-.3a.4.4 0 0 0 0-.4c-.1-.1-.5-1.2-.7-1.6-.2-.4-.4-.4-.5-.4h-.4a.9.9 0 0 0-.6.3 2.6 2.6 0 0 0-.8 1.9 4.5 4.5 0 0 0 1 2.4 10.3 10.3 0 0 0 3.9 3.4c.5.2 1 .4 1.3.5a3 3 0 0 0 1.4.1 2.3 2.3 0 0 0 1.5-1c.2-.3.2-.6.1-.8s-.2-.2-.4-.3Z"/></svg>
+          ${out ? 'Sin disponibilidad' : 'Pedir por WhatsApp'}
+        </button>`;
+      grid.appendChild(card);
+    });
+
+    grid.querySelectorAll('.order-btn:not(:disabled)').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!selectedSede) {
+          const hint = document.getElementById('sede-hint');
+          hint.textContent = 'Primero cuéntanos en qué sede estás ↑';
+          document.querySelector('.sede-picker').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        const link = buildWhatsappLink(btn.dataset.name, parseInt(btn.dataset.price, 10), selectedSede);
+        window.open(link, '_blank');
+      });
+    });
+  }
+
+  function setupChrome() {
+    document.getElementById('sede-picker-slot').innerHTML = `
+      <div class="sede-picker">
+        <div class="label">¿Dónde te encuentras?</div>
+        <div class="sede-options">
+          <button class="sede-btn" data-sede="Sede Fundadores">Sede Fundadores</button>
+          <button class="sede-btn" data-sede="Sede ECCI">Sede ECCI</button>
+        </div>
+        <div class="sede-hint" id="sede-hint"></div>
+      </div>`;
+    document.querySelectorAll('.sede-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedSede = btn.dataset.sede;
+        document.querySelectorAll('.sede-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('sede-hint').textContent = '';
+      });
+    });
+    document.getElementById('footer-slot').innerHTML =
+      '<footer>Toca "Pedir por WhatsApp" y te confirmamos al instante 🥧</footer>';
+    document.getElementById('updated-label').textContent =
+      'Actualizado hoy · ' + new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+
+  (async () => {
+    setupChrome();
+    grid.innerHTML = '<p style="text-align:center; grid-column: 1/-1; color: var(--ink-soft);">Cargando pies del día...</p>';
+    const ok = await loadInventory();
+    if (!ok) {
+      grid.innerHTML = '<p style="text-align:center; grid-column: 1/-1; color: #8c2c22;">No se pudo cargar el inventario. Verifica tu conexión o vuelve a intentar en un momento.</p>';
+      return;
+    }
+    renderGrid();
+  })();
+</script>
+</body>
+</html>
